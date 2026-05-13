@@ -67,6 +67,27 @@
     </div>
   </nav>
 
+  <!-- Sticky product summary (appears after first fold on scroll-down) -->
+  <aside class="sticky-product-header" id="sticky-product-header" aria-hidden="true">
+    <div class="container">
+      <div class="sticky-product-header__inner">
+        <div class="sticky-product">
+          <img
+            id="sticky-product-img"
+            class="sticky-product__img"
+            src="https://picsum.photos/seed/hdpe-pipe-worker/110/82"
+            alt="Selected product thumbnail"
+          />
+          <div class="sticky-product__meta">
+            <p class="sticky-product__title">Premium HDPE Pipes &amp; Coils for Modern Infrastructure</p>
+            <p class="sticky-product__price">₹4,80,000 - 7,90,000</p>
+          </div>
+        </div>
+        <button class="btn btn--primary btn--sm sticky-product__cta">Get Custom Quote</button>
+      </div>
+    </div>
+  </aside>
+
   <main>
 
     <!-- ═══════════════════════════════════════════════════
@@ -95,6 +116,16 @@
                 src="https://picsum.photos/seed/hdpe-pipe-worker/600/500"
                 alt="Premium HDPE Pipes and Coils — main view"
               />
+              <button class="carousel__arrow carousel__arrow--prev" id="carousel-prev" aria-label="Previous product image">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M12.5 4.5L7 10l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button class="carousel__arrow carousel__arrow--next" id="carousel-next" aria-label="Next product image">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 4.5L13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
               <!-- Zoom lens overlay (follows cursor) -->
               <div class="zoom-lens" id="zoom-lens" aria-hidden="true"></div>
             </div>

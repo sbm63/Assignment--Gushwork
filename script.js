@@ -35,21 +35,34 @@ document.addEventListener('DOMContentLoaded', function () {
    Adjusts the sticky main-nav top offset to sit below it.
    ============================================================ */
 function initStickyHeader() {
-  var mainNav = document.getElementById('main-nav');
-  var hero    = document.getElementById('hero');
+  var stickyHeader = document.getElementById('sticky-product-header');
+  var hero         = document.getElementById('hero');
 
-  if (!mainNav || !hero) return;
+  if (!stickyHeader || !hero) return;
 
   var skipNextScroll = true;
   var lastScrollY    = window.scrollY;
 
-  function showNav() { mainNav.classList.remove('is-hidden'); }
-  function hideNav() { mainNav.classList.add('is-hidden'); }
+  function showStickyHeader() {
+    if (window.innerWidth <= 800) {
+      hideStickyHeader();
+      return;
+    }
+    stickyHeader.classList.add('is-visible');
+    stickyHeader.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('has-sticky-product');
+  }
+
+  function hideStickyHeader() {
+    stickyHeader.classList.remove('is-visible');
+    stickyHeader.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('has-sticky-product');
+  }
 
   window.addEventListener('scroll', function () {
     var currentScrollY = window.scrollY;
 
-    // Skip first event — may be a scroll-restoration fire on page load.
+    // Skip first event - may be a scroll-restoration fire on page load.
     if (skipNextScroll) {
       skipNextScroll = false;
       lastScrollY = currentScrollY;
@@ -61,19 +74,24 @@ function initStickyHeader() {
       window.innerHeight * 0.9
     );
     var scrollingDown = currentScrollY > lastScrollY;
+    var pastFold      = currentScrollY > heroBottom;
 
-    if (currentScrollY > heroBottom) {
-      // Past the fold: hide on scroll-down, show on scroll-up
-      if (scrollingDown) { hideNav(); } else { showNav(); }
+    // Show sticky summary only when scrolling down after first fold.
+    if (pastFold && scrollingDown) {
+      showStickyHeader();
     } else {
-      // Above the fold: always show the nav
-      showNav();
+      hideStickyHeader();
     }
 
     lastScrollY = currentScrollY;
   }, { passive: true });
-}
 
+  window.addEventListener('resize', function () {
+    if (window.scrollY <= hero.offsetTop + hero.offsetHeight) {
+      hideStickyHeader();
+    }
+  }, { passive: true });
+}
 
 /* ============================================================
    2. PRODUCT IMAGE CAROUSEL
@@ -81,41 +99,75 @@ function initStickyHeader() {
    the active thumbnail state.
    ============================================================ */
 function initCarousel() {
-  var mainImg   = document.getElementById('carousel-main-img');
+  var mainImg         = document.getElementById('carousel-main-img');
   var thumbsContainer = document.getElementById('product-carousel');
+  var stickyImg       = document.getElementById('sticky-product-img');
+  var prevBtn         = document.getElementById('carousel-prev');
+  var nextBtn         = document.getElementById('carousel-next');
 
   if (!mainImg || !thumbsContainer) return;
 
-  var thumbs = thumbsContainer.querySelectorAll('.carousel__thumb');
+  var thumbs = Array.prototype.slice.call(thumbsContainer.querySelectorAll('.carousel__thumb'));
+  if (!thumbs.length) return;
 
-  thumbs.forEach(function (thumb) {
+  function resetZoomState() {
+    var zoomResult = document.getElementById('zoom-result');
+    if (zoomResult) {
+      zoomResult.classList.remove('is-active');
+      zoomResult.style.backgroundImage = '';
+      zoomResult.style.display = 'none';
+    }
+
+    var zoomLens = document.getElementById('zoom-lens');
+    if (zoomLens) zoomLens.style.display = 'none';
+  }
+
+  function setActiveImage(index) {
+    var len = thumbs.length;
+    var safeIndex = ((index % len) + len) % len;
+    var activeThumb = thumbs[safeIndex];
+    var src = activeThumb.getAttribute('data-src');
+    if (!src) return;
+
+    mainImg.src = src;
+
+    thumbs.forEach(function (thumb, i) {
+      var isActive = i === safeIndex;
+      thumb.classList.toggle('active', isActive);
+      thumb.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+
+    if (stickyImg) {
+      var thumbImg = activeThumb.querySelector('img');
+      stickyImg.src = thumbImg ? thumbImg.src : src;
+    }
+
+    resetZoomState();
+  }
+
+  thumbs.forEach(function (thumb, i) {
     thumb.addEventListener('click', function () {
-      var src = this.getAttribute('data-src');
-      if (!src) return;
-
-      /* update main image */
-      mainImg.src = src;
-
-      /* update aria-pressed and active class */
-      thumbs.forEach(function (t) {
-        t.classList.remove('active');
-        t.setAttribute('aria-pressed', 'false');
-      });
-      this.classList.add('active');
-      this.setAttribute('aria-pressed', 'true');
-
-      /* reset zoom result if visible */
-      var zoomResult = document.getElementById('zoom-result');
-      if (zoomResult) {
-        zoomResult.style.backgroundImage = '';
-        zoomResult.style.display = 'none';
-      }
-      var zoomLens = document.getElementById('zoom-lens');
-      if (zoomLens) zoomLens.style.display = 'none';
+      setActiveImage(i);
     });
   });
-}
 
+  if (prevBtn) {
+    prevBtn.addEventListener('click', function () {
+      var current = thumbs.findIndex(function (thumb) { return thumb.classList.contains('active'); });
+      setActiveImage(current - 1);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', function () {
+      var current = thumbs.findIndex(function (thumb) { return thumb.classList.contains('active'); });
+      setActiveImage(current + 1);
+    });
+  }
+
+  var initialActive = thumbs.findIndex(function (thumb) { return thumb.classList.contains('active'); });
+  setActiveImage(initialActive >= 0 ? initialActive : 0);
+}
 
 /* ============================================================
    3. IMAGE ZOOM (desktop only)
@@ -512,6 +564,7 @@ function wireQuoteButtons() {
     '#nav-contact-btn',
     '#mobile-quote-btn',
     '.hero-quote-btn',
+    '.sticky-product__cta',
     '.talk-to-expert-btn'
   ];
   selectors.forEach(function (sel) {
@@ -598,3 +651,5 @@ function initForms() {
     });
   });
 }
+
+

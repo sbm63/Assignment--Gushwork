@@ -2,6 +2,8 @@
    CSS CUSTOM PROPERTIES
    ============================================================ */
 :root {
+  --nav-height:     68px;
+  --sticky-header-height: 56px;
   --blue-primary:   #1B3B8A;
   --blue-accent:    #2563EB;
   --blue-dark:      #0D1B3E;
@@ -228,7 +230,7 @@ table { border-collapse: collapse; width: 100%; }
   background: var(--bg-white);
   border-bottom: 1px solid var(--border);
   transform: translateY(0);
-  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), top 0.35s cubic-bezier(0.4,0,0.2,1);
 }
 /* Slides up out of view when user scrolls down past the fold */
 .main-nav.is-hidden {
@@ -238,8 +240,88 @@ table { border-collapse: collapse; width: 100%; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 68px;
+  height: var(--nav-height);
   gap: 24px;
+}
+
+.sticky-product-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1100;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.2s ease;
+}
+
+.sticky-product-header.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+body.has-sticky-product .main-nav {
+  top: var(--sticky-header-height);
+}
+
+.sticky-product-header__inner {
+  min-height: var(--sticky-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sticky-product {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  margin-right: auto;
+}
+
+.sticky-product__img {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid #D1D5DB;
+  flex-shrink: 0;
+}
+
+.sticky-product__meta { min-width: 0; }
+
+.sticky-product__title {
+  font-size: 0.9rem;
+  line-height: 1.2;
+  font-weight: 500;
+  color: #1F2937;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sticky-product__price {
+  margin-top: 2px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: #0F172A;
+}
+
+.sticky-product__cta {
+  min-height: 36px;
+  padding: 8px 18px;
+  font-size: 0.82rem;
+  border-radius: 8px;
+  font-weight: 600;
 }
 
 /* Logo */
@@ -373,7 +455,7 @@ table { border-collapse: collapse; width: 100%; }
    HERO SECTION
    ============================================================ */
 .hero {
-  padding-top: 108px; /* 68px nav height + 40px breathing room */
+  padding-top: calc(var(--nav-height) + 40px);
   padding-bottom: 64px;
   background: var(--bg-white);
 }
@@ -421,6 +503,32 @@ table { border-collapse: collapse; width: 100%; }
   display: block;
   pointer-events: none;
 }
+
+.carousel__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.92);
+  color: #334155;
+  border: 1px solid rgba(148,163,184,0.36);
+  box-shadow: 0 4px 12px rgba(15,23,42,0.1);
+  z-index: 6;
+  transition: background var(--transition), color var(--transition), transform var(--transition);
+}
+.carousel__arrow:hover {
+  background: #fff;
+  color: #0F172A;
+  transform: translateY(-50%) scale(1.03);
+}
+.carousel__arrow svg { width: 18px; height: 18px; }
+.carousel__arrow--prev { left: 14px; }
+.carousel__arrow--next { right: 14px; }
 
 /* Zoom lens */
 .zoom-lens {
@@ -1312,10 +1420,11 @@ table { border-collapse: collapse; width: 100%; }
    FOOTER
    ============================================================ */
 .footer {
-  background: var(--blue-dark);
-  color: rgba(255,255,255,0.8);
+  background: #fff;
+  color: #4B5563;
   padding-top: 64px;
   padding-bottom: 0;
+  border-top: 1px solid var(--border);
 }
 
 .footer__grid {
@@ -1323,12 +1432,12 @@ table { border-collapse: collapse; width: 100%; }
   grid-template-columns: 1.6fr 0.7fr 1.2fr 1.2fr 1.4fr;
   gap: 40px;
   padding-bottom: 48px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid var(--border);
 }
 
 .footer__tagline {
   font-size: 0.875rem;
-  color: rgba(255,255,255,0.55);
+  color: #6B7280;
   margin-top: 12px;
   line-height: 1.5;
 }
@@ -1336,7 +1445,7 @@ table { border-collapse: collapse; width: 100%; }
 .footer__heading {
   font-size: 0.8125rem;
   font-weight: 700;
-  color: rgba(255,255,255,0.95);
+  color: #111827;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 16px;
@@ -1350,11 +1459,11 @@ table { border-collapse: collapse; width: 100%; }
 
 .footer__link {
   font-size: 0.875rem;
-  color: rgba(255,255,255,0.6);
+  color: #4B5563;
   transition: color var(--transition);
   line-height: 1.4;
 }
-.footer__link:hover { color: #fff; }
+.footer__link:hover { color: var(--blue-primary); }
 
 .footer__address { display: flex; flex-direction: column; gap: 10px; }
 .footer__contact-item {
@@ -1362,14 +1471,15 @@ table { border-collapse: collapse; width: 100%; }
   align-items: flex-start;
   gap: 8px;
   font-size: 0.8125rem;
-  color: rgba(255,255,255,0.6);
+  color: #4B5563;
   line-height: 1.5;
 }
 .footer__contact-icon {
   width: 14px; height: 14px;
   flex-shrink: 0;
   margin-top: 2px;
-  opacity: 0.6;
+  opacity: 1;
+  color: var(--blue-primary);
 }
 
 .footer__social {
@@ -1380,18 +1490,18 @@ table { border-collapse: collapse; width: 100%; }
 .footer__social-btn {
   width: 34px; height: 34px;
   border-radius: 6px;
-  border: 1px solid rgba(255,255,255,0.15);
-  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border);
+  background: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255,255,255,0.7);
+  color: #4B5563;
   transition: background var(--transition), color var(--transition);
 }
 .footer__social-btn svg { width: 16px; height: 16px; }
 .footer__social-btn:hover {
-  background: rgba(255,255,255,0.16);
-  color: #fff;
+  background: var(--bg-light);
+  color: var(--blue-primary);
 }
 
 .footer__bottom {
@@ -1399,13 +1509,13 @@ table { border-collapse: collapse; width: 100%; }
   align-items: center;
   justify-content: space-between;
   padding: 20px 0;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--border);
   flex-wrap: wrap;
   gap: 12px;
 }
 .footer__copy {
   font-size: 0.8125rem;
-  color: rgba(255,255,255,0.4);
+  color: #6B7280;
 }
 .footer__legal {
   display: flex;
@@ -1413,10 +1523,10 @@ table { border-collapse: collapse; width: 100%; }
 }
 .footer__legal-link {
   font-size: 0.8125rem;
-  color: rgba(255,255,255,0.45);
+  color: #6B7280;
   transition: color var(--transition);
 }
-.footer__legal-link:hover { color: rgba(255,255,255,0.85); }
+.footer__legal-link:hover { color: #374151; }
 
 /* ============================================================
    MODALS
@@ -1599,7 +1709,10 @@ table { border-collapse: collapse; width: 100%; }
    RESPONSIVE — 800px (Tablet / Large Phone)
    ============================================================ */
 @media (max-width: 800px) {
+  .sticky-product-header { display: none !important; }
+  body.has-sticky-product .main-nav { top: 0; }
   .container { padding-left: 48px; padding-right: 48px; }
+  :root { --sticky-header-height: 56px; }
 
   /* ── Navigation ── */
   .main-nav__links { display: none; }
@@ -1640,6 +1753,10 @@ table { border-collapse: collapse; width: 100%; }
   /* ── Footer: 2-col ── */
   .footer__grid { grid-template-columns: repeat(2, 1fr); gap: 28px; }
   .footer__brand { grid-column: 1 / -1; }
+  .sticky-product__title { font-size: 0.84rem; }
+  .sticky-product__price { font-size: 1rem; }
+  .sticky-product__cta { padding: 8px 14px; }
+  .carousel__arrow { width: 40px; height: 40px; }
 }
 
 /* ============================================================
@@ -1675,6 +1792,7 @@ table { border-collapse: collapse; width: 100%; }
    ============================================================ */
 @media (max-width: 480px) {
   .container { padding-left: 16px; padding-right: 16px; }
+  :root { --sticky-header-height: 56px; --nav-height: 60px; }
   .mobile-menu__link { padding-left: 16px; padding-right: 16px; }
   .mobile-menu__cta  { margin-left: 16px; margin-right: 16px; }
 
@@ -1757,19 +1875,26 @@ table { border-collapse: collapse; width: 100%; }
 
   /* ── CTA section ── */
   .cta-contact__info  { font-size: 0.875rem; }
+  .sticky-product__img { width: 34px; height: 34px; border-radius: 6px; }
+  .sticky-product__title { font-size: 0.78rem; }
+  .sticky-product__price { font-size: 1rem; }
+  .sticky-product__cta { padding: 8px 12px; font-size: 0.8rem; }
+  .sticky-product-header__inner { gap: 10px; }
+  .carousel__arrow { width: 36px; height: 36px; }
 }
 
 /* ============================================================
    RESPONSIVE — 360px (Smallest supported phone)
    ============================================================ */
 @media (max-width: 360px) {
+  :root { --sticky-header-height: 52px; --nav-height: 58px; }
   .hero__title { font-size: 1.25rem; }
   .hero__price { font-size: 1.125rem; }
   .section-title { font-size: 1.25rem; }
   .cta-contact__title { font-size: 1.25rem; }
 
   /* Nav height slightly reduced */
-  .main-nav__inner { height: 60px; }
+  .main-nav__inner { height: var(--nav-height); }
 
   /* Badge text smaller */
   .badge { font-size: 0.75rem; padding: 4px 10px; }
@@ -1790,6 +1915,9 @@ table { border-collapse: collapse; width: 100%; }
     padding-bottom: 48px;
   }
   .trust-strip { padding-top: 24px; padding-bottom: 24px; }
+  .sticky-product__price { font-size: 0.95rem; }
+  .sticky-product__title { font-size: 0.72rem; }
+  .sticky-product__cta { padding: 8px 10px; font-size: 0.75rem; }
 }
 
 /* ============================================================
