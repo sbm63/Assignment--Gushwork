@@ -44,10 +44,6 @@ function initStickyHeader() {
   var lastScrollY    = window.scrollY;
 
   function showStickyHeader() {
-    if (window.innerWidth <= 800) {
-      hideStickyHeader();
-      return;
-    }
     stickyHeader.classList.add('is-visible');
     stickyHeader.setAttribute('aria-hidden', 'false');
     document.body.classList.add('has-sticky-product');
@@ -57,6 +53,7 @@ function initStickyHeader() {
     stickyHeader.classList.remove('is-visible');
     stickyHeader.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('has-sticky-product');
+    document.body.classList.remove('has-nav-over-sticky');
   }
 
   window.addEventListener('scroll', function () {
@@ -75,10 +72,18 @@ function initStickyHeader() {
     );
     var scrollingDown = currentScrollY > lastScrollY;
     var pastFold      = currentScrollY > heroBottom;
+    var navRevealOffset = Math.max(120, Math.min(220, window.innerHeight * 0.22));
+    var navRevealLine = heroBottom + navRevealOffset;
 
-    // Show sticky summary only when scrolling down after first fold.
+    // Phase 1: show only sticky price header after first fold.
+    // Phase 2: show main nav above sticky header after deeper scroll.
     if (pastFold && scrollingDown) {
       showStickyHeader();
+      if (window.innerWidth > 800 && currentScrollY > navRevealLine) {
+        document.body.classList.add('has-nav-over-sticky');
+      } else {
+        document.body.classList.remove('has-nav-over-sticky');
+      }
     } else {
       hideStickyHeader();
     }
@@ -248,8 +253,6 @@ function initZoom() {
     }
   }, { passive: true });
 }
-
-
 /* ============================================================
    4. FAQ ACCORDION
    Clicking a header toggles the body open/closed.
